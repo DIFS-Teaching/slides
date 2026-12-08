@@ -1,0 +1,20 @@
+{
+    "id": "p11_ui",
+    "title": "IIS Uživatelská rozhraní IS",
+    "author": "Jiri Hynek <hynek@vut.cz>",
+    "lang": "cs",
+    "template": {
+        "name": "fit",
+        "properties": {
+            "footer": "IIS – UI"
+        }
+    },
+    "contents": [
+        "c000title.md",
+        "c010uvod.md",
+        "c020vnimani.md",
+        "c030problemy.md",
+        "c040zaver.md",
+        "c999final.md"
+    ]
+}

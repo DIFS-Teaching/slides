@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Pravidlo návaznosti v posuvném seznamu</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 32px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 16px 20px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict {
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    h2 {
+      font-size: 32px;
+      margin: 0 0 12px 0;
+    }
+
+    /* viditelná část posuvného seznamu */
+    .viewport {
+      width: 750px;
+      overflow: hidden;
+    }
+
+    .strip {
+      display: flex;
+      gap: 20px;
+    }
+
+    .card {
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      background: white;
+      border: 1px solid #d8dee6;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .thumb {
+      height: 130px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .code { font-weight: bold; }
+    .name { font-size: 25px; color: #555; }
+
+    .c1 .thumb { background: #cfe3f7; }
+    .c2 .thumb { background: #d6efd9; }
+    .c3 .thumb { background: #f6e3c7; }
+    .c4 .thumb { background: #e7d9f3; }
+    .c5 .thumb { background: #f5d4d4; }
+
+    /* ŠPATNĚ: karty přesně vyplní šířku -- nic nenaznačuje, že seznam pokračuje */
+    .bad .card { width: 236px; }
+
+    /* DOBŘE: poslední karta je uříznutá -- oko ji "dokreslí" a hledá pokračování */
+    .good .card { width: 205px; }
+  </style>
+</head>
+
+<body>
+  <div class="bad">
+    <div class="verdict">✗ seznam „končí“</div>
+    <h2>Doporučené předměty</h2>
+    <div class="viewport">
+      <div class="strip">
+        <div class="card c1"><div class="thumb"></div><div class="code">IIS</div><div class="name">Informační systémy</div></div>
+        <div class="card c2"><div class="thumb"></div><div class="code">ITW</div><div class="name">Tvorba webů</div></div>
+        <div class="card c3"><div class="thumb"></div><div class="code">IDS</div><div class="name">Databázové systémy</div></div>
+        <div class="card c4"><div class="thumb"></div><div class="code">IPP</div><div class="name">Principy jazyků</div></div>
+        <div class="card c5"><div class="thumb"></div><div class="code">ISA</div><div class="name">Síťové aplikace</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="good">
+    <div class="verdict">✓ uříznutá karta naznačuje pokračování</div>
+    <h2>Doporučené předměty</h2>
+    <div class="viewport">
+      <div class="strip">
+        <div class="card c1"><div class="thumb"></div><div class="code">IIS</div><div class="name">Informační systémy</div></div>
+        <div class="card c2"><div class="thumb"></div><div class="code">ITW</div><div class="name">Tvorba webů</div></div>
+        <div class="card c3"><div class="thumb"></div><div class="code">IDS</div><div class="name">Databázové systémy</div></div>
+        <div class="card c4"><div class="thumb"></div><div class="code">IPP</div><div class="name">Principy jazyků</div></div>
+        <div class="card c5"><div class="thumb"></div><div class="code">ISA</div><div class="name">Síťové aplikace</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Pohyb v UI – vše se hýbe vs. pohyb jen pro kritické upozornění</title>
+  <style>
+    html { overflow: hidden; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 34px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict {
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    .page {
+      width: 1060px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      border-bottom: 1px solid #ddd;
+      font-weight: bold;
+    }
+
+    .badge {
+      font-size: 26px;
+      padding: 1px 10px;
+      border-radius: 999px;
+      background: #e8e8e8;
+    }
+
+    .ticker {
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 28px;
+      background: #f2f2f2;
+      padding: 4px 0;
+    }
+
+    .ticker span { display: inline-block; padding-left: 100%; }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 16px 18px;
+    }
+
+    .tile {
+      border: 1px solid #d8dee6;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .label { font-size: 26px; color: #6b7785; }
+    .value { font-size: 54px; font-weight: bold; }
+
+    .alert {
+      border: 3px solid #b3261e;
+      background: #fdecea;
+      color: #b3261e;
+    }
+
+    .alert .label { color: #b3261e; }
+
+    .icon { display: inline-block; }
+
+    /* ŠPATNĚ: hýbe se všechno -- kritické upozornění se v pohybu ztratí */
+    @keyframes blink { 50% { opacity: 0.15; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes scroll { to { transform: translateX(-100%); } }
+    @keyframes bounce { 50% { transform: translateY(-8px); } }
+
+    .bad .badge { animation: blink 0.8s step-end infinite; background: #ffd35c; }
+    .bad .icon { animation: spin 2s linear infinite; }
+    .bad .ticker span { animation: scroll 9s linear infinite; }
+    .bad .t1 { animation: bounce 1.2s ease-in-out infinite; }
+    .bad .t3 { animation: blink 1.5s step-end infinite; }
+    .bad .t5 { animation: bounce 0.9s ease-in-out infinite; }
+
+    /* DOBŘE: vše v klidu, jemný pohyb jen u toho, co vyžaduje pozornost */
+    @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(179, 38, 30, 0.25); } }
+    .good .alert { animation: pulse 1.6s ease-in-out infinite; }
+    .good .ticker { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .good .alert { animation: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <template id="page">
+    <div class="page">
+      <header><span class="icon">⚙</span> Přehled objednávek <span class="badge">NOVÉ!</span></header>
+      <div class="ticker"><span>📢 Akce týdne: doprava zdarma! &nbsp;•&nbsp; Nový modul reportů! &nbsp;•&nbsp; Sledujte nás na sítích!</span></div>
+      <div class="tiles">
+        <div class="tile t1"><div class="label">Nové</div><div class="value">12</div></div>
+        <div class="tile t2"><div class="label">K expedici</div><div class="value">8</div></div>
+        <div class="tile t3"><div class="label">Zaplaceno</div><div class="value">34</div></div>
+        <div class="tile alert"><div class="label">⚠ Sklad: došlo zboží</div><div class="value">2</div></div>
+        <div class="tile t5"><div class="label">Reklamace</div><div class="value">1</div></div>
+        <div class="tile t6"><div class="label">Vráceno</div><div class="value">2</div></div>
+      </div>
+    </div>
+  </template>
+
+  <div class="bad"><div class="verdict">✗ hýbe se všechno</div></div>
+  <div class="good"><div class="verdict">✓ pohyb jen u kritického upozornění</div></div>
+
+  <script>
+    // obě varianty sdílejí stejnou stránku, liší se jen animacemi (CSS výše)
+    const tpl = document.getElementById('page');
+    for (const panel of document.querySelectorAll('.bad, .good'))
+      panel.appendChild(tpl.content.cloneNode(true));
+
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

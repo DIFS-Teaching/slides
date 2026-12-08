@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hickův zákon – dlouhé menu vs. seskupené menu</title>
+  <style>
+    html { overflow: hidden; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 24px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict {
+      font-weight: bold;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    .menu {
+      width: 420px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 6px 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .item { padding: 3px 18px; }
+
+    .group {
+      font-size: 18px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #777;
+      padding: 10px 18px 2px 18px;
+    }
+
+    .sep { border-top: 1px solid #e0e0e0; margin: 6px 0; }
+
+    .primary { font-weight: bold; background: #f0f0f0; }
+
+    .more { color: #555; }
+  </style>
+</head>
+
+<body>
+  <div class="bad">
+    <div class="verdict">✗ 16 voleb bez struktury</div>
+    <div class="menu">
+      <div class="item">Archivovat</div>
+      <div class="item">Duplikovat</div>
+      <div class="item">Exportovat do CSV</div>
+      <div class="item">Exportovat do PDF</div>
+      <div class="item">Historie změn</div>
+      <div class="item">Kopírovat odkaz</div>
+      <div class="item">Nastavit oprávnění</div>
+      <div class="item">Odeslat e-mailem</div>
+      <div class="item">Přejmenovat</div>
+      <div class="item">Přesunout</div>
+      <div class="item">Přidat štítek</div>
+      <div class="item">Sdílet</div>
+      <div class="item">Smazat</div>
+      <div class="item">Tisk</div>
+      <div class="item">Upravit</div>
+      <div class="item">Zamknout</div>
+    </div>
+  </div>
+
+  <div class="good">
+    <div class="verdict">✓ seskupeno, časté nahoře</div>
+    <div class="menu">
+      <div class="item primary">Upravit</div>
+      <div class="item">Sdílet</div>
+      <div class="item">Kopírovat odkaz</div>
+      <div class="group">Uspořádat</div>
+      <div class="item">Přesunout</div>
+      <div class="item">Přejmenovat</div>
+      <div class="item">Přidat štítek</div>
+      <div class="group">Export</div>
+      <div class="item">Tisk</div>
+      <div class="item">PDF / CSV ▸</div>
+      <div class="sep"></div>
+      <div class="item more">Další možnosti ▸</div>
+      <div class="sep"></div>
+      <div class="item" style="color: #b3261e;">Smazat</div>
+    </div>
+  </div>
+
+  <script>
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

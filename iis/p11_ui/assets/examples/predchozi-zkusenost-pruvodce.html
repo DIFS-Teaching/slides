@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Pravidlo předchozí zkušenosti – průvodce (wizard)</title>
+  <style>
+    html { overflow: hidden; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 30px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict {
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    .wizard {
+      width: 640px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 20px 28px;
+      box-sizing: border-box;
+    }
+
+    .steps {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .steps span {
+      flex: 1;
+      height: 8px;
+      border-radius: 4px;
+      background: #ddd;
+    }
+
+    .steps span.done { background: #555; }
+
+    h2 { margin: 0 0 12px 0; font-size: 34px; }
+
+    .text {
+      height: 100px;
+      color: #555;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 16px;
+    }
+
+    button {
+      font: inherit;
+      width: 170px;
+      padding: 8px 0;
+      border-radius: 4px;
+      border: 1px solid #767676;
+      background: white;
+      cursor: pointer;
+    }
+
+    button.primary { background: #333; border-color: #333; color: white; }
+
+    .log {
+      margin-top: 14px;
+      font-size: 24px;
+      height: 1.4em;
+      color: #b3261e;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bad"><div class="verdict">✗ tlačítka v posledním kroku přehozená</div></div>
+  <div class="good"><div class="verdict">✓ stejná akce vždy na stejném místě</div></div>
+
+  <template id="wizard">
+    <div class="wizard">
+      <div class="steps"><span></span><span></span><span></span><span></span></div>
+      <h2></h2>
+      <div class="text"></div>
+      <div class="buttons"></div>
+      <div class="log"></div>
+    </div>
+  </template>
+
+  <script>
+    const pages = [
+      ['Krok 1: Osobní údaje', 'Jméno, příjmení, e-mail…'],
+      ['Krok 2: Adresa', 'Ulice, město, PSČ…'],
+      ['Krok 3: Platba', 'Kartou, převodem…'],
+      ['Krok 4: Shrnutí', 'Zkontrolujte objednávku a odešlete ji.'],
+    ];
+
+    // swapLast: v posledním kroku jsou tlačítka v opačném pořadí (Johnson, 2013)
+    function wizard(panel, swapLast) {
+      panel.appendChild(document.getElementById('wizard').content.cloneNode(true));
+      const w = panel.querySelector('.wizard');
+      let i = 0;
+      function render(msg = '') {
+        w.querySelectorAll('.steps span').forEach((s, k) => s.classList.toggle('done', k <= i));
+        w.querySelector('h2').textContent = pages[i][0];
+        w.querySelector('.text').textContent = pages[i][1];
+        w.querySelector('.log').textContent = msg;
+        const last = i === pages.length - 1;
+        const back = `<button data-a="back"${i ? '' : ' disabled'}>Zpět</button>`;
+        const next = `<button class="primary" data-a="next">${last ? 'Odeslat' : 'Další'}</button>`;
+        w.querySelector('.buttons').innerHTML = last && swapLast ? next + back : back + next;
+      }
+      w.querySelector('.buttons').addEventListener('click', e => {
+        const a = e.target.dataset.a;
+        if (a === 'back' && i > 0) { i--; render(swapLast && i === pages.length - 2 ? '↩ omylem zpět!' : ''); }
+        if (a === 'next') {
+          if (i < pages.length - 1) { i++; render(); }
+          else { i = 0; render('✓ odesláno'); w.querySelector('.log').style.color = '#1a7f37'; }
+        }
+        if (a === 'back' || i !== 0) w.querySelector('.log').style.color = '';
+      });
+      render();
+    }
+
+    wizard(document.querySelector('.bad'), true);
+    wizard(document.querySelector('.good'), false);
+
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

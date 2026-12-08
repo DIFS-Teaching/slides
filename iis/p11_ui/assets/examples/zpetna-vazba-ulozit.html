@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Zpětná vazba o výsledku operace – bez odezvy vs. spinner a toast</title>
+  <style>
+    html { overflow: hidden; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 26px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict { font-weight: bold; margin-bottom: 12px; }
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    .page {
+      position: relative;
+      width: 660px;
+      height: 420px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 16px 22px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    h2 { font-size: 30px; margin: 0 0 10px 0; }
+
+    label { display: block; font-size: 22px; font-weight: bold; margin-top: 10px; }
+
+    input {
+      font: inherit;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px 10px;
+      border: 1px solid #767676;
+      border-radius: 4px;
+    }
+
+    .actions { display: flex; align-items: center; gap: 20px; margin-top: 16px; font-size: 20px; }
+
+    button {
+      font: inherit;
+      font-size: 26px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 28px;
+      border-radius: 4px;
+      border: 1px solid #333;
+      background: #333;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:disabled { background: #888; border-color: #888; cursor: wait; }
+
+    .net { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .net input { width: auto; }
+
+    .db { margin-top: 14px; font-size: 20px; color: #555; }
+    .db b { color: #333; }
+    .dup { color: #b3261e; font-weight: bold; }
+
+    .exc {
+      font-family: monospace;
+      font-size: 18px;
+      color: #b3261e;
+      margin-top: 8px;
+      white-space: pre;
+    }
+
+    .spinner {
+      width: 0.8em;
+      height: 0.8em;
+      border: 3px solid #ccc;
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 16px;
+      padding: 10px 14px;
+      border-left: 6px solid;
+      border-radius: 4px;
+      font-size: 21px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .ok { background: #e6f4ea; border-color: #2e7d32; color: #1b5e20; }
+    .err { background: #fdecea; border-color: #c62828; color: #b71c1c; }
+  </style>
+</head>
+
+<body>
+  <template id="page">
+    <div class="page">
+      <h2>Objednávka</h2>
+      <label>Zákazník</label>
+      <input type="text" value="Jan Novák">
+      <label>Poznámka</label>
+      <input type="text" value="doručit po 16. hodině, zvonit 2×">
+      <div class="actions">
+        <button type="button">Uložit</button>
+        <label class="net"><input type="checkbox"> výpadek sítě</label>
+      </div>
+      <div class="db">uložené objednávky: <b class="rows">–</b></div>
+      <div class="exc"></div>
+    </div>
+  </template>
+
+  <div class="bad"><div class="verdict">✗ žádná odezva</div></div>
+  <div class="good"><div class="verdict">✓ průběh i výsledek</div></div>
+
+  <script>
+    const DELAY = 1500;
+    let nextId = 101;
+
+    function setup(panel, good) {
+      panel.appendChild(document.getElementById('page').content.cloneNode(true));
+      const p = panel.querySelector('.page');
+      const btn = p.querySelector('button');
+      const fields = p.querySelectorAll('.page > input');
+      const saved = [];
+
+      function show() {
+        const rows = p.querySelector('.rows');
+        rows.textContent = saved.length ? saved.map(r => '#' + r).join(', ') : '–';
+        rows.classList.toggle('dup', saved.length > 1);
+        if (saved.length > 1) rows.textContent += ' (duplicita!)';
+      }
+
+      function toast(cls, text) {
+        p.querySelectorAll('.toast').forEach(t => t.remove());
+        const t = document.createElement('div');
+        t.className = 'toast ' + cls;
+        t.textContent = text;
+        p.appendChild(t);
+        setTimeout(() => t.remove(), 3500);
+      }
+
+      btn.addEventListener('click', () => {
+        const fail = p.querySelector('.net input').checked;
+        p.querySelector('.exc').textContent = '';
+        if (good) {
+          // během operace: zakázat tlačítko (žádné dvojí odeslání) a ukázat průběh
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner"></span> Ukládám…';
+        }
+        setTimeout(() => {
+          if (good) { btn.disabled = false; btn.textContent = 'Uložit'; }
+          if (fail) {
+            if (good) {
+              // srozumitelná zpráva, vyplněná data zůstanou
+              toast('err', 'Objednávku se nepodařilo uložit. Zkontrolujte připojení a zkuste to znovu.');
+            } else {
+              // ŠPATNĚ: data zmizí a uživatel vidí výjimku
+              fields.forEach(f => f.value = '');
+              p.querySelector('.exc').textContent =
+                'PDOException: SQLSTATE[HY000] [2002]\nConnection refused in /var/www/order.php:42';
+            }
+            return;
+          }
+          saved.push(nextId++);
+          show();
+          if (good) toast('ok', '✓ Objednávka #' + saved[saved.length - 1] + ' byla uložena.');
+        }, DELAY);
+      });
+    }
+
+    setup(document.querySelector('.bad'), false);
+    setup(document.querySelector('.good'), true);
+
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

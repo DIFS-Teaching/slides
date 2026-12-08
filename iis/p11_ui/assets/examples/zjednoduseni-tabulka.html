@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Postupné zjednodušení stránky s tabulkou (data-ink)</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 28px;
+      color: #333;
+      margin: 0;
+      zoom: 1.3; /* ve slajdu je iframe velký, zvětšíme celou ukázku */
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 24px;
+    }
+
+    .logo { font-weight: bold; }
+
+
+    main {
+      flex: 1;
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px 24px 24px 24px;
+    }
+
+    h1 { font-size: 32px; margin: 0 0 12px 0; }
+
+    table { border-collapse: collapse; background: white; }
+
+    th, td {
+      padding: 6px 32px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    /* ---------- KROK 0: dekorace, bannery, mřížka, pozadí, nejednotná čísla ---------- */
+    body {
+      background: repeating-linear-gradient(45deg, #eef3fb 0 20px, #dde7f6 20px 40px);
+    }
+
+    header {
+      background: linear-gradient(90deg, #ff512f, #f09819, #1fa2ff, #a6ffcb);
+      color: white;
+      text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.5);
+      font-size: 34px;
+    }
+
+    .welcome { font-style: italic; }
+
+    .promo {
+      width: 260px;
+      padding: 16px;
+      border: 4px dashed #ff512f;
+      border-radius: 16px;
+      background: radial-gradient(circle, #fff7b0, #ffd35c);
+      color: #b3261e;
+      font-weight: bold;
+      text-align: center;
+      transform: rotate(-3deg);
+      box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 { color: #1f4e79; text-shadow: 1px 1px 0 #fff, 3px 3px 3px rgba(0, 0, 0, 0.3); }
+
+    table { border: 4px double #333; box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.35); }
+    th, td { border: 2px solid #333; }
+    th { background: #1f4e79; color: white; }
+    tr:nth-child(even) td { background: #c9daf8; }
+    tr:nth-child(odd) td { background: #fde9a9; }
+
+    /* ---------- KROK 1: pryč dekorace a bannery ---------- */
+    .no-deco { background: white; }
+    .no-deco header { background: white; color: #333; text-shadow: none; font-size: 28px; border-bottom: 1px solid #ddd; }
+    .no-deco .welcome, .no-deco .promo { display: none; }
+    .no-deco h1 { color: #333; text-shadow: none; }
+    .no-deco table { box-shadow: none; }
+
+    /* ---------- KROK 2: pryč svislé čáry a rámeček (pravidlo uzavření) ---------- */
+    .no-grid table { border: none; }
+    .no-grid th, .no-grid td { border: none; border-bottom: 2px solid #333; }
+
+    /* ---------- KROK 3: místo výrazných pozadí jemná šedá zebra, čáry jen jemné ---------- */
+    .no-bg th { background: none; color: #333; }
+    .no-bg tr:nth-child(n) td { background: none; border-bottom: 1px solid #e0e0e0; }
+    .no-bg tr:nth-child(odd) td { background: #f2f2f2; }   /* jemná šedá zebra drží řádky */
+
+    /* ---------- KROK 4: text vlevo, čísla vpravo a v jednotném formátu ---------- */
+    .fmt th, .fmt td { text-align: left; }
+    .fmt .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .fmt .neg { color: #b3261e; font-weight: bold; }
+    .fmt tr:nth-child(odd) td { background: none; }    /* bez zebry -- zvýrazněné jsou jen poklesy */
+    .fmt tr.neg-row td { background: #fdf0ef; }        /* jemně zvýrazněný celý řádek s poklesem */
+  </style>
+</head>
+
+<body>
+  <header>
+    <span class="logo">Obchod&nbsp;s.r.o.</span>
+    <span class="welcome">✨ Vítejte v přehledu tržeb!!! ✨</span>
+  </header>
+
+  <main>
+    <div>
+      <h1>Tržby podle regionů</h1>
+      <table>
+        <tr><th>Region</th><th class="num">Tržby (Kč)</th><th class="num">Změna</th></tr>
+        <tr><td>Praha</td><td class="num" data-fmt="1 250 000">1250000</td><td class="num" data-fmt="+12 %">+12%</td></tr>
+        <tr><td>Brno</td><td class="num" data-fmt="987 500">987 500,00</td><td class="num" data-fmt="+8 %">+8 %</td></tr>
+        <tr class="neg-row"><td>Ostrava</td><td class="num" data-fmt="512 300">512 300</td><td class="num neg" data-fmt="−3 %">-3%</td></tr>
+        <tr><td>Plzeň</td><td class="num" data-fmt="1 104 000">1,1 mil.</td><td class="num" data-fmt="+5 %">+5%</td></tr>
+        <tr class="neg-row"><td>Olomouc</td><td class="num" data-fmt="76 450">76450</td><td class="num neg" data-fmt="−14 %">-14 %</td></tr>
+      </table>
+    </div>
+    <div class="promo">🎉 NOVINKA! 🎉<br>Modul reportů<br>nyní −50 %!</div>
+  </main>
+
+  <script>
+    // kroky se sčítají: krok N zapne všechna zjednodušení 1..N
+    const steps = ['no-deco', 'no-grid', 'no-bg', 'fmt'];
+    function show(n) {
+      steps.forEach((cls, i) => document.body.classList.toggle(cls, i < n));
+      for (const td of document.querySelectorAll('td[data-fmt]')) {
+        td.dataset.raw ??= td.textContent;
+        td.textContent = n >= 4 ? td.dataset.fmt : td.dataset.raw;
+      }
+    }
+
+    // ?step=0..4 zobrazí jeden krok (pro postupné odkrývání ve slajdu);
+    // otevřeno samostatně: kliknutím se přechází na další krok
+    const param = new URLSearchParams(location.search).get('step');
+    let step = param === null ? 0 : Number(param);
+    show(step);
+    if (param === null)
+      document.addEventListener('click', () => show(step = (step + 1) % (steps.length + 1)));
+  </script>
+</body>
+
+</html>

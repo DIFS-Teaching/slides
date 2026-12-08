@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Pravidlo uzavření v tabulce</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 32px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict {
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    table {
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 24px;
+      white-space: nowrap;
+    }
+
+    td.num, th.num { text-align: right; }
+
+    /* ŠPATNĚ: plná mřížka -- každá buňka v "kleci", čáry přehluší data */
+    .bad table { border: 3px solid #333; }
+    .bad th, .bad td { border: 2px solid #333; }
+    .bad th { background: #ddd; }
+
+    /* DOBŘE: jen jemné vodorovné čáry -- buňky, řádky i celou tabulku
+       přesto vnímáme jako uzavřené celky */
+    .good th { border-bottom: 2px solid #333; }
+    .good td { border-bottom: 1px solid #e0e0e0; }
+  </style>
+</head>
+
+<body>
+  <div class="bad">
+    <div class="verdict">✗ plná mřížka</div>
+    <table>
+      <tr><th>Předmět</th><th class="num">Studentů</th><th class="num">Úspěšnost</th></tr>
+      <tr><td>IIS</td><td class="num">412</td><td class="num">81 %</td></tr>
+      <tr><td>ITW</td><td class="num">538</td><td class="num">88 %</td></tr>
+      <tr><td>IDS</td><td class="num">497</td><td class="num">74 %</td></tr>
+      <tr><td>IPP</td><td class="num">455</td><td class="num">69 %</td></tr>
+      <tr><td>ISA</td><td class="num">389</td><td class="num">77 %</td></tr>
+    </table>
+  </div>
+
+  <div class="good">
+    <div class="verdict">✓ jen náznak hranic</div>
+    <table>
+      <tr><th>Předmět</th><th class="num">Studentů</th><th class="num">Úspěšnost</th></tr>
+      <tr><td>IIS</td><td class="num">412</td><td class="num">81 %</td></tr>
+      <tr><td>ITW</td><td class="num">538</td><td class="num">88 %</td></tr>
+      <tr><td>IDS</td><td class="num">497</td><td class="num">74 %</td></tr>
+      <tr><td>IPP</td><td class="num">455</td><td class="num">69 %</td></tr>
+      <tr><td>ISA</td><td class="num">389</td><td class="num">77 %</td></tr>
+    </table>
+  </div>
+
+  <script>
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

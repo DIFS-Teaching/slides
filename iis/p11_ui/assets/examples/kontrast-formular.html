@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Kontrast textu a barvy v přihlašovacím formuláři</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 26px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+    }
+
+    .verdict {
+      font-weight: bold;
+      margin-bottom: 10px;
+      white-space: nowrap;
+    }
+
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict, .best .verdict { color: #1a7f37; }
+
+    .card {
+      width: 500px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    header {
+      font-size: 30px;
+      font-weight: bold;
+      padding: 10px 20px;
+    }
+
+    form {
+      padding: 14px 20px 16px 20px;
+    }
+
+    .info, .error {
+      font-size: 22px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 2px;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      color: #333;
+      padding: 4px 10px;
+      border: 1px solid #767676;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      font: inherit;
+      padding: 4px 20px;
+      border-radius: 4px;
+      background: white;
+    }
+
+    .forgot {
+      display: block;
+      margin-top: 12px;
+      font-size: 22px;
+    }
+
+    /* 1) ŠPATNĚ: sytá, "veselá" barva neznamená dostatečný kontrast */
+    .bad header { background: #f9c80e; color: white; }              /* 1,58 : 1 */
+    .bad .info { background: #e8f5e9; color: #66bb6a; }             /* 2,10 : 1 */
+    .bad label { color: #ba68c8; }                                  /* 3,56 : 1 */
+    .bad .error { background: #fde0e0; color: #e53935; }            /* 3,40 : 1 */
+    .bad .primary { background: #4caf50; color: white; border: 1px solid #4caf50; } /* 2,78 : 1 */
+    .bad .secondary { color: #ff9800; border: 1px solid #ff9800; }  /* 2,16 : 1 */
+    .bad a { color: #00bcd4; }                                      /* 2,30 : 1 */
+
+    /* 2) LÉPE: stejné odstíny, jen tmavší -- kontrast OK, ale stále barevný chaos */
+    .good header { background: #f9c80e; color: #1a1a1a; }           /* 11,0 : 1 */
+    .good .info { background: #e8f5e9; color: #1b5e20; }            /* 7,00 : 1 */
+    .good label { color: #6a1b9a; }                                 /* 9,39 : 1 */
+    .good .error { background: #fde0e0; color: #a3161a; }           /* 6,30 : 1 */
+    .good .primary { background: #1b7a33; color: white; border: 1px solid #1b7a33; } /* 5,41 : 1 */
+    .good .secondary { color: #a84f00; border: 1px solid #a84f00; } /* 5,55 : 1 */
+    .good a { color: #00707d; }                                     /* 5,81 : 1 */
+
+    /* 3) NEJLÉPE: neutrální odstíny, barvou zvýrazněna jen chyba (výjimka) */
+    .best header { border-bottom: 1px solid #ddd; color: #333; }    /* 12,6 : 1 */
+    .best .info { background: #f2f2f2; color: #555; }               /* 6,66 : 1 */
+    .best label { color: #333; }                                    /* 12,6 : 1 */
+    .best .error { background: #fdecea; color: #b3261e; border: 2px solid #b3261e; font-weight: bold; } /* 5,72 : 1 */
+    .best .primary { background: #333; color: white; border: 1px solid #333; } /* 12,6 : 1 */
+    .best .secondary { color: #333; border: 1px solid #767676; }    /* 12,6 : 1 */
+    .best a { color: #333; }                                        /* 12,6 : 1 */
+  </style>
+</head>
+
+<body>
+  <template id="form">
+    <div class="card">
+      <header>Přihlášení</header>
+      <form>
+        <div class="info">Použijte přihlašovací údaje VUT.</div>
+        <label>Uživatelské jméno</label>
+        <input type="text" value="xnovak00">
+        <label>Heslo</label>
+        <input type="password" value="xxxx">
+        <div class="error">⚠ Nesprávné heslo</div>
+        <div class="buttons">
+          <button type="button" class="primary">Přihlásit</button>
+          <button type="button" class="secondary">Zrušit</button>
+        </div>
+        <a class="forgot" href="#">Zapomněli jste heslo?</a>
+      </form>
+    </div>
+  </template>
+
+  <div class="bad"><div class="verdict">✗ nízký kontrast</div></div>
+  <div class="good"><div class="verdict">✓ kontrast, ale barevný chaos</div></div>
+  <div class="best"><div class="verdict">✓✓ barva jen pro chybu</div></div>
+
+  <script>
+    // všechny tři varianty sdílejí stejný formulář, liší se jen barvami (CSS výše)
+    const tpl = document.getElementById('form');
+    for (const panel of document.querySelectorAll('.bad, .good, .best'))
+      panel.appendChild(tpl.content.cloneNode(true));
+
+    // ?v=bad / ?v=good / ?v=best zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v) for (const panel of document.querySelectorAll('.bad, .good, .best'))
+      if (!panel.classList.contains(v)) panel.remove();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Fittsův zákon – klikací plocha zaškrtávacích políček</title>
+  <style>
+    html { overflow: hidden; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 30px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict {
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    .panel {
+      width: 600px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 14px 20px;
+      box-sizing: border-box;
+    }
+
+    h2 { font-size: 32px; margin: 0 0 10px 0; }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 8px;
+      border-radius: 6px;
+    }
+
+    input[type=checkbox] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+    }
+
+    /* klikací plocha je vyznačená přerušovaným rámečkem */
+    .bad input[type=checkbox] { outline: 3px dashed #bb1e09; outline-offset: 3px; cursor: pointer; }
+
+    .good label.opt { outline: 3px dashed #1a7f37; outline-offset: -3px; margin-bottom: 8px; cursor: pointer; }
+    .good label.opt:hover { background: #eef5ee; }
+  </style>
+</head>
+
+<body>
+  <div class="bad">
+    <div class="verdict">✗ klikací je jen malé políčko</div>
+    <div class="panel">
+      <h2>Upozornění e-mailem</h2>
+      <div class="opt"><input type="checkbox" checked> <span>nová objednávka</span></div>
+      <div class="opt"><input type="checkbox"> <span>změna stavu</span></div>
+      <div class="opt"><input type="checkbox" checked> <span>platba přijata</span></div>
+      <div class="opt"><input type="checkbox"> <span>týdenní souhrn</span></div>
+    </div>
+  </div>
+
+  <div class="good">
+    <div class="verdict">✓ klikací je celý řádek (&lt;label&gt;)</div>
+    <div class="panel">
+      <h2>Upozornění e-mailem</h2>
+      <label class="opt"><input type="checkbox" checked> nová objednávka</label>
+      <label class="opt"><input type="checkbox"> změna stavu</label>
+      <label class="opt"><input type="checkbox" checked> platba přijata</label>
+      <label class="opt"><input type="checkbox"> týdenní souhrn</label>
+    </div>
+  </div>
+
+  <script>
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Pravidlo podobnosti v tabulce</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 27px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      gap: 200px;
+      justify-content: center;
+    }
+
+    .panel {
+      flex: 0 0 auto;
+    }
+
+    .verdict {
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    table {
+      width: auto;
+      border-collapse: collapse;
+      background: white;
+      border: 1px solid #ccc;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #e4e4e4;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #eee;
+    }
+
+    a {
+      color: #2b6cb0;
+    }
+
+    /* ŠPATNĚ: stejné věci vypadají pokaždé jinak */
+    .bad .s1 { font-weight: bold; }
+    .bad .s2 { color: #1a7f37; }
+    .bad .s3 { font-style: italic; }
+    .bad .s4 { color: #bb1e09; text-transform: uppercase; font-size: 18px; }
+    .bad .act-btn { font: inherit; font-size: 18px; padding: 2px 10px; }
+    .bad .act-link { color: #333; text-decoration: underline; }
+
+    /* DOBŘE: stejný stav = stejný vzhled, stejná akce = stejný prvek */
+    .badge {
+      display: inline-block;
+      padding: 2px 12px;
+      border-radius: 999px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .new { background: #dbeafe; color: #1e40af; }
+    .paid { background: #dcfce7; color: #166534; }
+    .cancelled { background: #eee; color: #666; }
+
+    /* řádky drží pohromadě: zebra (podobnost) + zvýraznění řádku pod myší */
+    .good th, .good td { padding-left: 32px; padding-right: 32px; }
+    .good tr:nth-child(even) td { background: #f2f6fb; }
+    .good tr:hover td { background: #fff3c4; }
+
+    .good .act {
+      font: inherit;
+      font-size: 22px;
+      padding: 2px 10px;
+      border: 1px solid #2b6cb0;
+      border-radius: 4px;
+      background: white;
+      color: #2b6cb0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="panel bad">
+    <div class="verdict">✗ stejné věci vypadají různě</div>
+    <table>
+      <tr><th>Objednávka</th><th>Stav</th><th>Akce</th></tr>
+      <tr><td><a href="#">2024-101</a></td><td class="s1">Zaplaceno</td><td><button class="act-btn">Detail</button></td></tr>
+      <tr><td>2024-102</td><td class="s2">nová</td><td><a class="act-link" href="#">detail</a></td></tr>
+      <tr><td><b>2024-103</b></td><td class="s3">zaplaceno</td><td><a href="#">Zobrazit</a></td></tr>
+      <tr><td><a href="#">2024-104</a></td><td class="s4">Storno</td><td><button class="act-btn">Detail</button></td></tr>
+      <tr><td>2024-105</td><td>Nová</td><td>Detail →</td></tr>
+      <tr><td><a href="#">2024-106</a></td><td class="s2">ZAPLACENO</td><td><a class="act-link" href="#">detail</a></td></tr>
+    </table>
+  </div>
+
+  <div class="panel good">
+    <div class="verdict">✓ stejný význam = stejný vzhled</div>
+    <table>
+      <tr><th>Objednávka</th><th>Stav</th><th>Akce</th></tr>
+      <tr><td><a href="#">2024-101</a></td><td><span class="badge paid">zaplaceno</span></td><td><button class="act">Detail</button></td></tr>
+      <tr><td><a href="#">2024-102</a></td><td><span class="badge new">nová</span></td><td><button class="act">Detail</button></td></tr>
+      <tr><td><a href="#">2024-103</a></td><td><span class="badge paid">zaplaceno</span></td><td><button class="act">Detail</button></td></tr>
+      <tr><td><a href="#">2024-104</a></td><td><span class="badge cancelled">storno</span></td><td><button class="act">Detail</button></td></tr>
+      <tr><td><a href="#">2024-105</a></td><td><span class="badge new">nová</span></td><td><button class="act">Detail</button></td></tr>
+      <tr><td><a href="#">2024-106</a></td><td><span class="badge paid">zaplaceno</span></td><td><button class="act">Detail</button></td></tr>
+    </table>
+  </div>
+  <script>
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

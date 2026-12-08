@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Formulářové vstupy – vše jako text vs. vhodné typy vstupů</title>
+  <style>
+    html { overflow: hidden; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 26px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict { font-weight: bold; margin-bottom: 12px; }
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    form {
+      width: 660px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 16px 22px;
+      box-sizing: border-box;
+    }
+
+    h2 { font-size: 30px; margin: 0 0 10px 0; }
+
+    label { display: block; font-size: 22px; font-weight: bold; margin-top: 10px; }
+
+    input, select, button {
+      font: inherit;
+      box-sizing: border-box;
+      padding: 4px 10px;
+      border: 1px solid #767676;
+      border-radius: 4px;
+      background: white;
+    }
+
+    input, select { width: 100%; }
+
+    .help { font-size: 18px; color: #555; }
+
+    /* chybu zvýrazníme až po interakci uživatele */
+    input:user-invalid { border: 2px solid #b3261e; background: #fdecea; }
+
+    .actions { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+
+    button { padding: 6px 28px; background: #333; border-color: #333; color: white; cursor: pointer; }
+
+    .out { font-size: 18px; color: #555; white-space: pre; }
+    .bad .out { color: #b3261e; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+  <div class="bad">
+    <div class="verdict">✗ všechno <code>type="text"</code></div>
+    <form novalidate>
+      <h2>Nový uživatel</h2>
+      <label>Role</label>
+      <input type="text" name="role" placeholder="napište roli">
+      <label>Platnost do</label>
+      <input type="text" name="datum">
+      <label>Max. počet výpůjček</label>
+      <input type="text" name="pocet">
+      <label>E-mail</label>
+      <input type="text" name="email">
+      <div class="actions"><button>Uložit</button><span class="out"></span></div>
+    </form>
+  </div>
+
+  <div class="good">
+    <div class="verdict">✓ vhodné typy vstupů</div>
+    <form>
+      <h2>Nový uživatel</h2>
+      <label for="g-role">Role</label>
+      <select id="g-role" name="role">
+        <option>čtenář</option>
+        <option>knihovník</option>
+        <option>administrátor</option>
+      </select>
+      <label for="g-datum">Platnost do</label>
+      <input id="g-datum" type="date" name="datum" required>
+      <label for="g-pocet">Max. počet výpůjček <span class="help">(1–10)</span></label>
+      <input id="g-pocet" type="number" name="pocet" min="1" max="10" value="5" required>
+      <label for="g-email">E-mail</label>
+      <input id="g-email" type="email" name="email" placeholder="jmeno@example.com" required>
+      <div class="actions"><button>Uložit</button><span class="out"></span></div>
+    </form>
+  </div>
+
+  <script>
+    // výsledek se jen vypíše vedle tlačítka -- ukázka, co by dostal server
+    for (const form of document.querySelectorAll('form')) {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(form));
+        const bad = form.hasAttribute('novalidate');
+        form.querySelector('.out').textContent =
+          (bad ? 'server dostal:\n' : '✓ uloženo:\n') +
+          `${d.role || '?'}, ${d.datum || '?'}, ${d.pocet || '?'}`;
+      });
+    }
+
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

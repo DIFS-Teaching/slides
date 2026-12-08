@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Kam zobrazit chybu – mimo pohled vs. v místě pohledu</title>
+  <style>
+    html { overflow: hidden; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 28px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict {
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    .page {
+      width: 640px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      border-bottom: 1px solid #ddd;
+      font-weight: bold;
+    }
+
+    .top-msg {
+      font-size: 18px;
+      font-weight: normal;
+      color: #c5221f;
+    }
+
+    form { padding: 14px 20px 18px 20px; }
+
+    label {
+      display: block;
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 2px;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      padding: 4px 10px;
+      border: 1px solid #767676;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .row { display: flex; gap: 16px; }
+    .row > div { flex: 1; }
+
+    .field-err {
+      display: none;
+      font-size: 22px;
+      color: #b3261e;
+      font-weight: bold;
+      margin: -6px 0 10px 0;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    button {
+      font: inherit;
+      padding: 6px 28px;
+      border-radius: 4px;
+      border: 1px solid #333;
+      background: #333;
+      color: white;
+      cursor: pointer;
+    }
+
+    .summary {
+      display: none;
+      font-size: 22px;
+      color: #b3261e;
+      font-weight: bold;
+    }
+
+    /* DOBŘE: chyba přímo u pole a shrnutí vedle tlačítka (tam, kam se uživatel dívá) */
+    .good .sent input.invalid { border: 2px solid #b3261e; background: #fdecea; }
+    .good .sent .field-err, .good .sent .summary { display: block; }
+  </style>
+</head>
+
+<body>
+  <template id="page">
+    <div class="page">
+      <header>Objednávka <span class="top-msg"></span></header>
+      <form>
+        <label>Jméno a příjmení</label>
+        <input type="text" value="Jan Novák">
+        <label>Ulice</label>
+        <input type="text" value="Božetěchova 2">
+        <div class="row">
+          <div><label>Město</label><input type="text" value="Brno"></div>
+          <div><label>PSČ</label><input type="text" class="invalid" value="612 6"><div class="field-err">⚠ musí mít 5 číslic</div></div>
+        </div>
+        <div class="actions">
+          <button type="button">Odeslat</button>
+          <span class="summary">Opravte 1 chybu ↑</span>
+        </div>
+      </form>
+    </div>
+  </template>
+
+  <div class="bad"><div class="verdict">✗ chyba mimo místo pohledu</div></div>
+  <div class="good"><div class="verdict">✓ chyba v místě pohledu</div></div>
+
+  <script>
+    const tpl = document.getElementById('page');
+    for (const panel of document.querySelectorAll('.bad, .good')) {
+      panel.appendChild(tpl.content.cloneNode(true));
+      const form = panel.querySelector('form');
+      panel.querySelector('button').addEventListener('click', () => {
+        // ŠPATNĚ: drobná hláška vpravo nahoře v hlavičce -- daleko od tlačítka i od pole
+        if (panel.classList.contains('bad')) panel.querySelector('.top-msg').textContent = 'Chyba ve formuláři';
+        else form.classList.add('sent');
+      });
+    }
+
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>

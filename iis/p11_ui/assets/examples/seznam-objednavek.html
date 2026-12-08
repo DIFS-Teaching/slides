@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Nepřehledný seznam – bez filtrů vs. vyhledávání, řazení a stránkování</title>
+  <style>
+    html { overflow: hidden; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 22px;
+      color: #333;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 60px;
+      justify-content: center;
+    }
+
+    .verdict { font-weight: bold; font-size: 26px; margin-bottom: 12px; }
+    .bad .verdict { color: #bb1e09; }
+    .good .verdict { color: #1a7f37; }
+
+    .page {
+      width: 680px;
+      height: 520px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 14px 18px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scroll { overflow-y: auto; flex: 1; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th, td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #e4e4e4; }
+    th { font-size: 20px; color: #555; background: white; position: sticky; top: 0; }
+    td.num, th.num { text-align: right; }
+
+    .good th { cursor: pointer; user-select: none; }
+    .good th:hover { color: #000; }
+
+    .search {
+      font: inherit;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px 10px;
+      border: 1px solid #767676;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 20px;
+      color: #555;
+    }
+
+    .pager button {
+      font: inherit;
+      padding: 2px 12px;
+      border: 1px solid #999;
+      border-radius: 4px;
+      background: white;
+      cursor: pointer;
+    }
+
+    .pager button:disabled { opacity: 0.4; cursor: default; }
+
+    .empty { color: #777; font-style: italic; padding: 10px 8px; }
+  </style>
+</head>
+
+<body>
+  <div class="bad">
+    <div class="verdict">✗ jen dlouhý seznam</div>
+    <div class="page">
+      <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="good">
+    <div class="verdict">✓ vyhledávání, řazení, stránkování</div>
+    <div class="page">
+      <input class="search" type="search" placeholder="🔍 hledat zákazníka, město…">
+      <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+      <div class="pager">
+        <button data-d="-1">‹</button>
+        <span class="info"></span>
+        <button data-d="1">›</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // deterministická „náhodná“ data, aby obě verze ukazovaly totéž
+    let seed = 7;
+    const rnd = n => (seed = (seed * 9301 + 49297) % 233280) % n;
+    const names = ['Dvořák', 'Černá', 'Procházka', 'Kučerová', 'Veselý', 'Horák', 'Marková',
+      'Pokorný', 'Králová', 'Beneš', 'Fialová', 'Sedláček', 'Doležal', 'Zemanová', 'Kolář'];
+    const cities = ['Brno', 'Praha', 'Ostrava', 'Olomouc', 'Zlín', 'Jihlava', 'Plzeň'];
+    const rows = [];
+    for (let i = 0; i < 60; i++) {
+      // zákazník Novák je v seznamu třikrát, rozházeně
+      const name = [9, 31, 52].includes(i) ? 'Novák' : names[rnd(names.length)];
+      rows.push({ id: 1200 + i, name, city: cities[rnd(cities.length)], price: 200 + rnd(90) * 50 });
+    }
+
+    const cols = [['id', 'Č.', true], ['name', 'Zákazník'], ['city', 'Město'], ['price', 'Cena', true]];
+    const fmt = n => n.toLocaleString('cs-CZ') + ' Kč';
+
+    function head(table, sort) {
+      table.querySelector('thead').innerHTML = '<tr>' + cols.map(([k, t, num]) => {
+        const arrow = sort && sort.key === k ? (sort.dir > 0 ? ' ▲' : ' ▼') : (sort ? ' ⇅' : '');
+        return `<th data-k="${k}" class="${num ? 'num' : ''}">${t}${arrow}</th>`;
+      }).join('') + '</tr>';
+    }
+
+    function body(table, list) {
+      table.querySelector('tbody').innerHTML = list.length
+        ? list.map(r => `<tr><td class="num">${r.id}</td><td>${r.name}</td><td>${r.city}</td><td class="num">${fmt(r.price)}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="empty">Žádná objednávka neodpovídá hledání.</td></tr>';
+    }
+
+    // ŠPATNĚ: všech 60 řádků najednou, bez možnosti hledat či řadit
+    const badTable = document.querySelector('.bad table');
+    head(badTable, null);
+    body(badTable, rows);
+
+    // DOBŘE: vyhledávání, řazení kliknutím na záhlaví, stránkování po 10
+    const good = document.querySelector('.good');
+    const goodTable = good.querySelector('table');
+    const PAGE = 10;
+    const state = { q: '', key: 'id', dir: 1, page: 0 };
+
+    function render() {
+      const q = state.q.trim().toLowerCase();
+      const list = rows
+        .filter(r => !q || (r.name + ' ' + r.city + ' ' + r.id).toLowerCase().includes(q))
+        .sort((a, b) => (a[state.key] > b[state.key] ? 1 : a[state.key] < b[state.key] ? -1 : 0) * state.dir);
+      const pages = Math.max(1, Math.ceil(list.length / PAGE));
+      state.page = Math.min(state.page, pages - 1);
+      head(goodTable, state);
+      body(goodTable, list.slice(state.page * PAGE, (state.page + 1) * PAGE));
+      good.querySelector('.info').textContent =
+        `strana ${state.page + 1} / ${pages}, nalezeno: ${list.length}`;
+      good.querySelector('[data-d="-1"]').disabled = state.page === 0;
+      good.querySelector('[data-d="1"]').disabled = state.page >= pages - 1;
+    }
+
+    good.querySelector('.search').addEventListener('input', e => { state.q = e.target.value; state.page = 0; render(); });
+    good.querySelector('thead').addEventListener('click', e => {
+      const k = e.target.closest('th')?.dataset.k;
+      if (!k) return;
+      state.dir = state.key === k ? -state.dir : 1;
+      state.key = k;
+      render();
+    });
+    good.querySelector('.pager').addEventListener('click', e => {
+      const d = +e.target.dataset.d;
+      if (d) { state.page += d; render(); }
+    });
+    render();
+
+    // ?v=bad / ?v=good zobrazí jen jednu verzi (pro postupné odkrývání ve slajdu)
+    const v = new URLSearchParams(location.search).get('v');
+    if (v === 'bad') document.querySelector('.good').remove();
+    if (v === 'good') document.querySelector('.bad').remove();
+  </script>
+</body>
+
+</html>
