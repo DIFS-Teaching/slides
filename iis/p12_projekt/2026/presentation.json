@@ -1,0 +1,20 @@
+{
+    "id": "p12_projekt_2026",
+    "title": "IIS 2026 – projekt: hodnocení projektů",
+    "author": "Jiri Hynek <hynek@vut.cz>",
+    "lang": "cs",
+    "template": {
+        "name": "fit",
+        "properties": {
+            "footer": "IIS 2026 – projekt"
+        }
+    },
+    "contents": [
+        "c000title.md",
+        "c010hodnoceni.md",
+        "c020technologie.md",
+        "c030pripady_uziti.md",
+        "c040pouzitelnost.md",
+        "c999final.md"
+    ]
+}
